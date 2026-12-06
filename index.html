@@ -371,18 +371,20 @@ const PROJECTS = {
       "One island, not a dashboard of widgets: a deterministic priority engine decides what shows",
       "v3: teleprompter (timed or on-device voice-follow, hidden from screen capture), file shelf with AirDrop, customizable home launcher with pins and Shortcuts",
       "AirPods connection banner with the real battery level; one spring system for the outline and content, so interrupted animations keep their speed",
-      "Tested by an 8-role review (QA, performance, motion, accessibility…): idle CPU measured at 0.0%, layout stays centred on the notch",
+      "Tested by an 8-role review (QA, performance, motion, accessibility…) and frame-by-frame screen recordings: content grows and shrinks with the island on one spring, idle CPU 0.0%",
       "Quiet mode, VoiceOver announcements for new events, Increase Contrast support, and every live activity reachable from the keyboard",
+      "Per-activity Pop Up or Quiet, steps aside for full-screen apps, teleprompter scripts from .txt/.md files, a plain-English automation rule editor, and a pared-down standard Mac settings window",
     ],
     stack: ["Swift", "SwiftUI", "AppKit"],
     case: {
       Problem: "The MacBook notch is dead screen space, and the apps that make it useful are paid. I didn't want to pay for something I could build.",
       Insight: "People want one glanceable thing at a time, not another dashboard. And anything that's always on must cost almost nothing in battery.",
       Decision: "One island with a deterministic priority order instead of many widgets; native Swift instead of Electron; public Apple APIs only, with private data opt-in. Trade-off: some features can't exist, because macOS has no public API for things like system-wide Now Playing or calls.",
-      Result: "v2 shipped as a free download, about 0.1% CPU when idle, with Reduce Motion, Reduce Transparency and Increase Contrast supported. v3 added a teleprompter that stays invisible in screen recordings, a drag-and-drop file shelf with AirDrop, a customizable home launcher, an iPhone-style AirPods banner, keyboard control, a first-run welcome, an in-app update check and a Quiet mode.",
-      Next: "Record a demo video, add privacy-friendly download analytics, and ship the automation rule editor (the engine already exists, behind Experimental).",
+      Result: "v2 shipped as a free download, about 0.1% CPU when idle, with Reduce Motion, Reduce Transparency and Increase Contrast supported. v3 added a teleprompter that stays invisible in screen recordings, a drag-and-drop file shelf with AirDrop, a customizable home launcher, an iPhone-style AirPods banner, keyboard control, a first-run welcome, an in-app update check, Quiet mode (per activity too), full-screen awareness and an automation editor.",
+      Next: "Record a demo video and keep polishing toward an Apple-quality feel.",
     },
     live: { label: "Download v3 (.dmg)", url: GH + "/island/releases" },
+    downloads: "island",
     note: "Not notarized (no paid Apple Developer account): first launch needs System Settings → Privacy & Security → Open Anyway.",
   },
   study: {
@@ -876,10 +878,31 @@ function openProject(key) {
     },
   });
 }
+// Public download totals from GitHub's own counters: no tracking on this site.
+// Cached per session (GitHub allows 60 unauthenticated requests an hour); hidden if unavailable.
+function downloadCount(repo) {
+  const badge = el("span", { class: "btn", "aria-live": "polite", hidden: "" });
+  const show = (n) => { badge.textContent = "⬇ " + n.toLocaleString() + (n === 1 ? " download" : " downloads"); badge.hidden = false; };
+  const key = "dl:" + repo;
+  const cached = sessionStorage.getItem(key);
+  if (cached !== null) { show(Number(cached)); return badge; }
+  fetch("https://api.github.com/repos/poshak2004/" + repo + "/releases", { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((releases) => {
+      const total = releases.flatMap((r) => r.assets || [])
+        .filter((a) => /\.(dmg|zip)$/i.test(a.name))
+        .reduce((sum, a) => sum + (a.download_count || 0), 0);
+      sessionStorage.setItem(key, String(total));
+      show(total);
+    })
+    .catch(() => {});
+  return badge;
+}
 function buildPanel(name, p) {
   if (name === "overview") {
     const links = el("div", { class: "row", style: "margin-top:14px" });
     if (p.live) links.append(el("a", { class: "btn primary", href: p.live.url, target: "_blank", rel: "noopener" }, "▶ " + p.live.label));
+    if (p.downloads) links.append(downloadCount(p.downloads));
     if (p.repo) links.append(el("a", { class: "btn", href: repoURL(p), target: "_blank", rel: "noopener" }, "⌂ Source on GitHub"));
     else if (!p.live) links.append(el("span", { class: "btn", "aria-disabled": "true" }, "⌂ Repo not public yet"));
     return el("div", { class: "panel pad" },
