@@ -236,7 +236,7 @@
   <div class="pin" aria-hidden="true"></div>
   <strong>Poshak Kotresha</strong>
   <span>CX at FAFF · AI products · builder</span>
-  <span>1,505 AI quality flags reviewed</span>
+  <span>3,074 AI quality flags reviewed</span>
   <div class="links"><button type="button" data-open="demo">▶ Mandate demo</button><button type="button" data-open="resume">Resume</button></div>
 </aside>
 
@@ -294,7 +294,7 @@ const PROJECTS = {
     stack: ["TypeScript", "Fastify", "Next.js", "PostgreSQL", "Python SDK", "Ed25519"],
     case: {
       Problem: "At FAFF, AI agents act for real customers: booking, paying, messaging. When the agent alone decides an action is fine, its mistakes land on people: wrong refunds, prices outside what was approved, details shared without asking.",
-      Insight: "A pattern across the 1,505 flags I reviewed: agents committing first and checking the customer's limits later. The fix isn't a smarter model; it's a checkpoint before the commitment.",
+      Insight: "A pattern across the 3,074 flags I reviewed: agents committing first and checking the customer's limits later. The fix isn't a smarter model; it's a checkpoint before the commitment.",
       Decision: "Separate proposing from deciding. Agents propose; a deterministic rule engine, not an LLM, decides. Trade-off: less flexible than model judgment, but every decision is predictable, explainable and fails closed when information is missing.",
       Result: "A working product: policy engine, signed hash-chained receipts, API, console, TypeScript and Python SDKs, 170+ tests. In the marketplace replay, 3 bad commitments become 2 blocks and 1 human approval.",
       Next: "Run it in shadow mode on real agent traffic and measure two things: bad commitments it would have caught, and good actions it would have wrongly slowed down.",
@@ -362,29 +362,23 @@ const PROJECTS = {
   },
   island: {
     title: "Island", repo: "island", icon: "island", status: ["dl", "Download"],
-    tagline: "A Dynamic Island–style live surface for the MacBook notch, built natively.",
+    tagline: "The iPhone Dynamic Island, recreated natively for the MacBook notch.",
     highlights: [
       "Native Swift, SwiftUI and AppKit — no Electron, about 0.1% CPU when idle",
       "Live activities: music, timers, downloads, mic/camera use; hover to expand",
-      "Search (⌥Space) for apps, files and actions; ⌃⌥I opens the island from the keyboard",
+      "Search (⌥Space): apps, files, actions, web results, optional AI answers with citations",
       "Accessibility: Reduce Motion, Reduce Transparency, Increase Contrast; public Apple APIs only",
       "One island, not a dashboard of widgets: a deterministic priority engine decides what shows",
-      "v3: teleprompter (timed or on-device voice-follow, hidden from screen capture), file shelf with AirDrop, customizable home launcher with pins and Shortcuts",
-      "AirPods connection banner with the real battery level; one spring system for the outline and content, so interrupted animations keep their speed",
-      "Tested by an 8-role review (QA, performance, motion, accessibility…) and frame-by-frame screen recordings: content grows and shrinks with the island on one spring, idle CPU 0.0%",
-      "Quiet mode, VoiceOver announcements for new events, Increase Contrast support, and every live activity reachable from the keyboard",
-      "Per-activity Pop Up or Quiet, steps aside for full-screen apps, teleprompter scripts from .txt/.md files, a plain-English automation rule editor, and a pared-down standard Mac settings window",
     ],
     stack: ["Swift", "SwiftUI", "AppKit"],
     case: {
       Problem: "The MacBook notch is dead screen space, and the apps that make it useful are paid. I didn't want to pay for something I could build.",
       Insight: "People want one glanceable thing at a time, not another dashboard. And anything that's always on must cost almost nothing in battery.",
       Decision: "One island with a deterministic priority order instead of many widgets; native Swift instead of Electron; public Apple APIs only, with private data opt-in. Trade-off: some features can't exist, because macOS has no public API for things like system-wide Now Playing or calls.",
-      Result: "v2 shipped as a free download, about 0.1% CPU when idle, with Reduce Motion, Reduce Transparency and Increase Contrast supported. v3 added a teleprompter that stays invisible in screen recordings, a drag-and-drop file shelf with AirDrop, a customizable home launcher, an iPhone-style AirPods banner, keyboard control, a first-run welcome, an in-app update check, Quiet mode (per activity too), full-screen awareness and an automation editor.",
-      Next: "Record a demo video and keep polishing toward an Apple-quality feel.",
+      Result: "v0.2.0 shipped as a free download, about 0.1% CPU when idle, with Reduce Motion, Reduce Transparency and Increase Contrast supported.",
+      Next: "Notarize it for one-click install, add privacy-friendly download analytics, and ship the automation rule editor (the engine already exists).",
     },
-    live: { label: "Download v3 (.dmg)", url: GH + "/island/releases" },
-    downloads: "island",
+    live: { label: "Download v0.2.0 (.dmg)", url: GH + "/island/releases" },
     note: "Not notarized (no paid Apple Developer account): first launch needs System Settings → Privacy & Security → Open Anyway.",
   },
   study: {
@@ -474,14 +468,14 @@ AI Operations Analyst, CX · Oct 2026 - Present
     system owners, as one of the 5-person CX team that
     owns the CX score.
   - Review AI-raised quality flags on Drona, FAFF's
-    failure-detection system: 1,505 so far, confirming 778,
-    re-grading 459 and rejecting 268 as false alarms (18%).
+    failure-detection system: 3,074 so far, confirming 1,549,
+    re-bucketing 895 and rejecting 630 as false alarms (20%).
   - Trace each failure to its source (agent, operations or
     vendor), and stress-test flows as a customer.
 
 Operations Executive · May - Oct 2026
-  - Helped design the metrics FAFF uses to rate its
-    operations staff.
+  - Ran concierge operations end to end: customer requests,
+    vendor coordination and AI-assisted tasks.
   - Trained new interns on operations; built a 7-dimension
     work-simulation assessment used to evaluate 6+ interns.
 
@@ -497,8 +491,7 @@ Mandate (personal project · TypeScript, Python)
 
 Island (solo · Swift, SwiftUI, AppKit)
   The iPhone Dynamic Island for the MacBook notch: media,
-  timers, downloads, AI search, teleprompter, file shelf,
-  ~0.1% idle CPU. Open source.
+  timers, downloads, AI search, ~0.1% idle CPU. Open source.
 
 Pixel (solo · Rust, Swift, AppKit · private)
   A private command bar for the Mac with every action
@@ -878,31 +871,10 @@ function openProject(key) {
     },
   });
 }
-// Public download totals from GitHub's own counters: no tracking on this site.
-// Cached per session (GitHub allows 60 unauthenticated requests an hour); hidden if unavailable.
-function downloadCount(repo) {
-  const badge = el("span", { class: "btn", "aria-live": "polite", hidden: "" });
-  const show = (n) => { badge.textContent = "⬇ " + n.toLocaleString() + (n === 1 ? " download" : " downloads"); badge.hidden = false; };
-  const key = "dl:" + repo;
-  const cached = sessionStorage.getItem(key);
-  if (cached !== null) { show(Number(cached)); return badge; }
-  fetch("https://api.github.com/repos/poshak2004/" + repo + "/releases", { headers: { Accept: "application/vnd.github+json" } })
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((releases) => {
-      const total = releases.flatMap((r) => r.assets || [])
-        .filter((a) => /\.(dmg|zip)$/i.test(a.name))
-        .reduce((sum, a) => sum + (a.download_count || 0), 0);
-      sessionStorage.setItem(key, String(total));
-      show(total);
-    })
-    .catch(() => {});
-  return badge;
-}
 function buildPanel(name, p) {
   if (name === "overview") {
     const links = el("div", { class: "row", style: "margin-top:14px" });
     if (p.live) links.append(el("a", { class: "btn primary", href: p.live.url, target: "_blank", rel: "noopener" }, "▶ " + p.live.label));
-    if (p.downloads) links.append(downloadCount(p.downloads));
     if (p.repo) links.append(el("a", { class: "btn", href: repoURL(p), target: "_blank", rel: "noopener" }, "⌂ Source on GitHub"));
     else if (!p.live) links.append(el("span", { class: "btn", "aria-disabled": "true" }, "⌂ Repo not public yet"));
     return el("div", { class: "panel pad" },
@@ -1012,7 +984,7 @@ function openImpact() {
     id: "impact", title: "Impact.exe — FAFF / Drona", icon: "chart", width: 600, height: 560, status: "Oct 14 – Nov 17, 2026 · 28 review days",
     build(body) {
       const total = el("span", { class: "bignum" }, "0");
-      const rows = [["Confirmed real", 778, "var(--ok)"], ["Severity corrected", 459, "var(--warn)"], ["False positives cut", 268, "#c0392b"]];
+      const rows = [["Confirmed real", 1549, "var(--ok)"], ["Severity corrected", 895, "var(--warn)"], ["False positives cut", 630, "#c0392b"]];
       const pad = el("div", { class: "pad" },
         el("p", {}, "AI-raised quality flags I reviewed on Drona, FAFF's failure-detection system:"),
         el("div", { style: "margin:8px 0 6px" }, total, el("span", { style: "font-size:20px" }, "  flags reviewed")));
@@ -1034,8 +1006,8 @@ function openImpact() {
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(() => {
-        count(total, 1505);
-        bars.forEach(({ i, num, n }) => { i.style.width = (n / 1505 * 100).toFixed(1) + "%"; count(num, n); });
+        count(total, 3074);
+        bars.forEach(({ i, num, n }) => { i.style.width = (n / 3074 * 100).toFixed(1) + "%"; count(num, n); });
         pad.querySelectorAll(".kpi .bignum").forEach((b) => count(b, +b.dataset.n, b.dataset.s || ""));
       });
     },
